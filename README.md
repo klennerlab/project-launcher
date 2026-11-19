@@ -55,6 +55,14 @@ npm start
 
 Installationspakete selbst bauen: `npm run dist`
 
+## Deinstallieren
+
+- **Windows:** Einstellungen → Apps → Installierte Apps → Project Launcher → Deinstallieren
+- **macOS:** „Project Launcher“ aus dem Programme-Ordner in den Papierkorb ziehen
+- **Linux:** die AppImage-Datei löschen
+
+Wie die Installationsdateien gebaut und signiert werden, steht in der [Code signing policy](CODE_SIGNING_POLICY.md) (englisch).
+
 ---
 
 <a name="english"></a>
@@ -111,6 +119,18 @@ npm start
 ```
 
 Build installers yourself: `npm run dist`
+
+## Uninstalling
+
+- **Windows:** Settings → Apps → Installed apps → Project Launcher → Uninstall
+- **macOS:** drag “Project Launcher” from the Applications folder to the Trash
+- **Linux:** delete the AppImage file
+
+## Code signing policy
+
+All release files are built automatically by GitHub Actions from the source code in this repository. The macOS app is signed and notarized with the maintainer's Apple Developer ID. For Windows: free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/) *(application pending)*.
+
+Roles, privacy statement and details: see the full [Code signing policy](CODE_SIGNING_POLICY.md).
 
 ## License
 
