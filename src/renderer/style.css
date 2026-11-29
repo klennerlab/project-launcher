@@ -61,7 +61,7 @@ body {
 }
 
 body.mac .widget {
-  background: rgba(var(--bg-rgb), 0.42);
+  background: rgba(var(--bg-rgb), 0.26);
   border-color: rgba(var(--tint-rgb), 0.1);
 }
 
@@ -1232,7 +1232,7 @@ button.danger-filled:disabled {
 .onboarding textarea {
   resize: none;
   line-height: 1.5;
-  min-height: 128px;
+  min-height: 96px;
   font-size: 13px;
 }
 
@@ -1265,6 +1265,23 @@ button.danger-filled:disabled {
 
 .ob-chips button:hover {
   background: var(--tile-hover);
+}
+
+.ob-chips.ob-toggle button.selected {
+  border-color: var(--accent);
+  background: rgba(var(--tint-rgb), 0.22);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* macOS: the onboarding is frosted glass like the widget itself */
+body.mac .onboarding {
+  background: transparent;
+}
+
+body.onboarding-open .widget > header,
+body.onboarding-open .widget > main,
+body.onboarding-open .widget > footer {
+  visibility: hidden;
 }
 
 .ob-status {

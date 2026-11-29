@@ -170,12 +170,13 @@ const I18N = {
     obSitesOne: '✓ 1 Webseite erkannt',
     obSitesMany: '✓ {n} Webseiten erkannt',
     obSitesInvalid: ' · {n} nicht erkannt',
-    obSitesHint: 'Ordner, Dateien und Terminals kannst du danach im Projekt ergänzen.',
+    obTypesLabel: 'Was soll noch ins Projekt?',
+    obSitesHint: 'Ein Projekt kann mehr als Webseiten öffnen: Terminals (mit Startbefehl), Ordner und Dateien. Wähle aus, was du brauchst – hinzufügen kannst du es gleich im Projekt.',
     obCreate: 'Projekt erstellen',
     obDoneTitle: '„{name}“ ist startklar!',
     obDoneText: 'Drei Dinge, die du wissen solltest:',
     obTip1: '<b>Alle öffnen</b> startet alle Webseiten des Projekts auf einmal – in einem neuen Browser-Fenster.',
-    obTip2: 'Mit <b>＋ Webseite</b> kommt mehr dazu. Über <b>✎</b> schaltest du auch Ordner, Dateien und Terminals frei.',
+    obTip2: 'Mit den <b>＋-Knöpfen</b> im Projekt fügst du Webseiten, Terminals, Ordner und Dateien hinzu. Was ein Projekt enthalten darf, änderst du über <b>✎</b>.',
     obTip3Mac: '<b>Cmd + Alt + P</b> blendet das Fenster ein und aus. Die App bleibt oben in der Menüleiste erreichbar.',
     obTip3Other: '<b>Strg + Alt + P</b> blendet das Fenster ein und aus. Die App bleibt im Infobereich der Taskleiste erreichbar.',
     obFinish: 'Projekt öffnen'
@@ -304,12 +305,13 @@ const I18N = {
     obSitesOne: '✓ 1 website recognized',
     obSitesMany: '✓ {n} websites recognized',
     obSitesInvalid: ' · {n} not recognized',
-    obSitesHint: 'You can add folders, files and terminals inside the project afterwards.',
+    obTypesLabel: 'What else belongs in the project?',
+    obSitesHint: 'A project can open more than websites: terminals (with a start command), folders and files. Pick what you need – you add them inside the project in a moment.',
     obCreate: 'Create project',
     obDoneTitle: '"{name}" is ready!',
     obDoneText: 'Three things worth knowing:',
     obTip1: '<b>Open all</b> launches every website of the project at once – in a new browser window.',
-    obTip2: 'Use <b>＋ Website</b> to add more. With <b>✎</b> you can also enable folders, files and terminals.',
+    obTip2: 'Use the <b>＋ buttons</b> inside the project to add websites, terminals, folders and files. Change what a project may contain with <b>✎</b>.',
     obTip3Mac: '<b>Cmd + Alt + P</b> shows and hides the window. The app stays available in the menu bar.',
     obTip3Other: '<b>Ctrl + Alt + P</b> shows and hides the window. The app stays available in the system tray.',
     obFinish: 'Open project'
@@ -1471,6 +1473,7 @@ const OB_EMOJIS = EMOJIS.slice(0, 12);
 let obStep = 0;
 let obIcon = '📁';
 let obProjectId = null;
+let obTypes = new Set();
 
 // "gmail.com, notion.com" or one address per line → list of valid URLs
 function parseSiteList(text) {
@@ -1550,6 +1553,21 @@ function renderOnboarding() {
   $('ob-sites-text').textContent = L.obSitesText;
   $('ob-sites').placeholder = L.obSitesPlaceholder;
   $('ob-sites-hint').textContent = L.obSitesHint;
+  $('ob-types-label').textContent = L.obTypesLabel;
+  const typeChips = $('ob-types');
+  typeChips.innerHTML = '';
+  for (const [type, label] of [['terminal', L.typeTerminal], ['folder', L.typeFolder], ['file', L.typeFile]]) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = label;
+    chip.classList.toggle('selected', obTypes.has(type));
+    chip.addEventListener('click', () => {
+      if (obTypes.has(type)) obTypes.delete(type);
+      else obTypes.add(type);
+      chip.classList.toggle('selected', obTypes.has(type));
+    });
+    typeChips.appendChild(chip);
+  }
   $('ob-back-2').textContent = L.obBack;
   $('ob-next-2').textContent = L.obCreate;
   updateOnboardingSites();
@@ -1584,15 +1602,18 @@ function startOnboarding() {
   obStep = 0;
   obIcon = '📁';
   obProjectId = null;
+  obTypes = new Set();
   $('ob-name').value = '';
   $('ob-sites').value = '';
   $('menu').hidden = true;
   $('onboarding').hidden = false;
+  document.body.classList.add('onboarding-open');
   renderOnboarding();
 }
 
 async function closeOnboarding() {
   $('onboarding').hidden = true;
+  document.body.classList.remove('onboarding-open');
   settings.onboarded = await window.api.setOnboarded(true);
 }
 
@@ -1605,7 +1626,7 @@ function createOnboardingProject() {
     name,
     icon: obIcon,
     note: '',
-    types: ['site'],
+    types: ITEM_TYPES.filter((t) => t === 'site' || obTypes.has(t)),
     sites: urls.map((url) => {
       let title = url;
       try {
