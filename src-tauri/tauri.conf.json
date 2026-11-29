@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Project Launcher",
+  "mainBinaryName": "project-launcher",
+  "version": "3.0.0",
+  "identifier": "com.klennerlab.projectlauncher",
+  "build": {
+    "frontendDist": "../src/renderer"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "macOSPrivateApi": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "appimage", "deb"],
+    "category": "Productivity",
+    "shortDescription": "Open everything you need for a project in one click.",
+    "longDescription": "Open everything you need for a project in one click. Websites, terminals, folders, files.",
+    "copyright": "© Melanie Klenner",
+    "publisher": "Melanie Klenner",
+    "homepage": "https://klennerlab.github.io/project-launcher/",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "entitlements": "entitlements.plist"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

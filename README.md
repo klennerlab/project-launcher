@@ -25,6 +25,8 @@ Organisiere deine Projekte (z. B. „Poloflow“) als kleine Kästchen auf dem D
 - 📌 **Immer im Vordergrund** anpinnen (optional)
 - 🖥️ Widget-Look: rahmenloses, dunkles Kästchen, frei auf dem Desktop platzierbar – die Position wird gemerkt
 - 🌍 Deutsch und Englisch (im Menü ⋯ umschaltbar)
+- 👋 **Einführung beim ersten Start:** in einer Minute zum ersten Projekt – Namen eintippen, Webseiten auflisten, fertig
+- 🪶 **Winzig:** die App ist nur rund 5 MB groß (bis Version 2 waren es über 250 MB)
 - 💾 Alles wird lokal gespeichert – keine Cloud, kein Konto, keine Datensammlung, keine Anfragen an Drittanbieter (auch die Webseiten-Symbole kommen direkt von der jeweiligen Seite und werden lokal zwischengespeichert)
 
 ## Installation
@@ -36,15 +38,26 @@ Lade die neueste Version von der [Releases-Seite](https://github.com/klennerlab/
 | macOS (Apple Silicon, M1–M4) | `project-launcher-mac-arm64.dmg` |
 | macOS (Intel) | `project-launcher-mac-x64.dmg` |
 | Windows | `project-launcher-setup-windows.exe` |
-| Linux | `project-launcher-linux-x64.AppImage` |
+| Linux (Ubuntu, Debian, Mint – empfohlen, sehr klein) | `project-launcher-linux-x64.deb` |
+| Linux (alle anderen) | `project-launcher-linux-x64.AppImage` |
 
 > **Hinweis macOS:** Die App ist signiert und von Apple notariell beglaubigt (seit v2.0.1). Beim ersten Start fragt macOS nur kurz, ob du die aus dem Internet geladene App öffnen möchtest – auf „Öffnen“ klicken, fertig.
 >
-> **Hinweis Windows:** Beim ersten Start erscheint eventuell der SmartScreen-Hinweis. Klicke auf **„Weitere Informationen“ → „Trotzdem ausführen“**.
+> **Hinweis Windows:** Beim ersten Start erscheint eventuell der SmartScreen-Hinweis. Klicke auf **„Weitere Informationen“ → „Trotzdem ausführen“**. Die App nutzt die in Windows 10/11 eingebaute WebView2-Komponente; fehlt sie ausnahmsweise, lädt das Installationsprogramm sie automatisch nach.
 >
-> **Hinweis Linux:** Die AppImage-Datei einmal ausführbar machen (Rechtsklick → Eigenschaften → „Als Programm ausführen“ aktivieren, oder `chmod +x` im Terminal), dann per Doppelklick starten.
+> **Hinweis Linux:** Die AppImage-Datei einmal ausführbar machen (Rechtsklick → Eigenschaften → „Als Programm ausführen“ aktivieren, oder `chmod +x` im Terminal), dann per Doppelklick starten. Die `.deb`-Datei per Doppelklick oder mit `sudo apt install ./project-launcher-linux-x64.deb` installieren.
+
+### Update von Version 2
+
+Seit Version 3 ist die App komplett neu gebaut (Tauri statt Electron) und dadurch rund 50-mal kleiner. Deine Projekte, Logos und Einstellungen werden beim ersten Start automatisch übernommen.
+
+- **macOS:** neue Version herunterladen und die alte App im Programme-Ordner ersetzen.
+- **Windows:** bitte zuerst die alte Version deinstallieren (Einstellungen → Apps → Project Launcher → Deinstallieren), dann die neue installieren. Deine Projekte bleiben erhalten.
+- **Linux:** die alte AppImage-Datei löschen und die neue verwenden.
 
 ## Aus dem Quellcode starten
+
+Voraussetzungen: [Node.js](https://nodejs.org/) und [Rust](https://www.rust-lang.org/tools/install) (unter Linux zusätzlich die [Tauri-Systempakete](https://tauri.app/start/prerequisites/)).
 
 ```bash
 git clone https://github.com/klennerlab/project-launcher.git
@@ -55,11 +68,13 @@ npm start
 
 Installationspakete selbst bauen: `npm run dist`
 
+Aufbau: Die Oberfläche liegt in `src/renderer` (HTML, CSS, JavaScript), der native Teil in `src-tauri` (Rust, [Tauri](https://tauri.app/)).
+
 ## Deinstallieren
 
 - **Windows:** Einstellungen → Apps → Installierte Apps → Project Launcher → Deinstallieren
 - **macOS:** „Project Launcher“ aus dem Programme-Ordner in den Papierkorb ziehen
-- **Linux:** die AppImage-Datei löschen
+- **Linux:** die AppImage-Datei löschen bzw. `sudo apt remove project-launcher`
 
 Wie die Installationsdateien gebaut und signiert werden, steht in der [Code signing policy](CODE_SIGNING_POLICY.md) (englisch).
 
@@ -90,6 +105,8 @@ Organize your projects (e.g. “Poloflow”) as little boxes on your desktop and
 - 📌 Optional **always-on-top** pinning
 - 🖥️ Widget look: frameless dark box, place it anywhere on your desktop – position is remembered
 - 🌍 German and English (switchable in the ⋯ menu)
+- 👋 **Guided first start:** from zero to your first project in a minute – type a name, list your websites, done
+- 🪶 **Tiny:** the app is only about 5 MB (up to version 2 it was more than 250 MB)
 - 💾 Everything is stored locally – no cloud, no account, no data collection, no third-party requests (site icons are loaded directly from each site and cached locally)
 
 ## Installation
@@ -101,15 +118,26 @@ Download the latest version from the [Releases page](https://github.com/klennerl
 | macOS (Apple Silicon, M1–M4) | `project-launcher-mac-arm64.dmg` |
 | macOS (Intel) | `project-launcher-mac-x64.dmg` |
 | Windows | `project-launcher-setup-windows.exe` |
-| Linux | `project-launcher-linux-x64.AppImage` |
+| Linux (Ubuntu, Debian, Mint – recommended, very small) | `project-launcher-linux-x64.deb` |
+| Linux (everything else) | `project-launcher-linux-x64.AppImage` |
 
 > **macOS note:** The app is signed and notarized by Apple (since v2.0.1). On first launch macOS just briefly asks if you want to open an app downloaded from the internet – click “Open” and you are done.
 >
-> **Windows note:** SmartScreen may warn on first launch. Click **“More info” → “Run anyway”**.
+> **Windows note:** SmartScreen may warn on first launch. Click **“More info” → “Run anyway”**. The app uses the WebView2 component built into Windows 10/11; in the rare case it is missing, the installer downloads it automatically.
 >
-> **Linux note:** Make the AppImage file executable once (right-click → Properties → enable “Run as a program”, or `chmod +x` in a terminal), then start it with a double-click.
+> **Linux note:** Make the AppImage file executable once (right-click → Properties → enable “Run as a program”, or `chmod +x` in a terminal), then start it with a double-click. Install the `.deb` file with a double-click or `sudo apt install ./project-launcher-linux-x64.deb`.
+
+### Updating from version 2
+
+Since version 3 the app has been rebuilt from the ground up (Tauri instead of Electron), which makes it about 50 times smaller. Your projects, logos and settings are adopted automatically on first start.
+
+- **macOS:** download the new version and replace the old app in your Applications folder.
+- **Windows:** please uninstall the old version first (Settings → Apps → Project Launcher → Uninstall), then install the new one. Your projects are kept.
+- **Linux:** delete the old AppImage file and use the new one.
 
 ## Run from source
+
+Requirements: [Node.js](https://nodejs.org/) and [Rust](https://www.rust-lang.org/tools/install) (on Linux also the [Tauri system packages](https://tauri.app/start/prerequisites/)).
 
 ```bash
 git clone https://github.com/klennerlab/project-launcher.git
@@ -120,11 +148,13 @@ npm start
 
 Build installers yourself: `npm run dist`
 
+Layout: the interface lives in `src/renderer` (HTML, CSS, JavaScript), the native part in `src-tauri` (Rust, [Tauri](https://tauri.app/)).
+
 ## Uninstalling
 
 - **Windows:** Settings → Apps → Installed apps → Project Launcher → Uninstall
 - **macOS:** drag “Project Launcher” from the Applications folder to the Trash
-- **Linux:** delete the AppImage file
+- **Linux:** delete the AppImage file, or `sudo apt remove project-launcher`
 
 ## Code signing policy
 

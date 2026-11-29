@@ -1,0 +1,35 @@
+[package]
+name = "project-launcher"
+version = "3.0.0"
+description = "Open everything you need for a project in one click."
+authors = ["Melanie Klenner"]
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api", "tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = "2"
+url = "2"
+base64 = "0.22"
+sys-locale = "0.3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+auto-launch = "0.6"
+
+# Small binary: optimise for size, strip symbols
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

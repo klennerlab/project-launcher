@@ -144,7 +144,41 @@ const I18N = {
     language: 'Sprache · Deutsch',
     hideWindow: 'Schließen (in Menüleiste)',
     quit: 'Beenden',
-    invalidUrl: 'Bitte gib eine gültige Adresse ein, z. B. https://www.notion.com'
+    invalidUrl: 'Bitte gib eine gültige Adresse ein, z. B. https://www.notion.com',
+    ok: 'OK',
+    tourMenu: 'Einführung anzeigen',
+    importTerminals: 'Diese Datei enthält {n} Terminal-Einträge, die Befehle auf deinem Computer ausführen können. Importiere sie nur, wenn du der Quelle vertraust.',
+    importWithout: 'Ohne Terminal-Einträge importieren',
+    importAll: 'Alles importieren',
+    obSkip: 'Überspringen',
+    obWelcomeTitle: 'Willkommen bei Project Launcher',
+    obWelcomeText: 'Öffne alles, was du für ein Projekt brauchst, mit einem Klick: Webseiten, Ordner, Dateien und Terminals.',
+    obWelcomeSub: 'In einer Minute richten wir dein erstes Projekt ein.',
+    obStart: 'Los geht’s',
+    obStep: 'Schritt {n} von 2',
+    obNameTitle: 'Wie heißt dein erstes Projekt?',
+    obNameText: 'Ein Projekt bündelt alles, was zusammengehört – zum Beispiel deine Arbeit, dein Studium oder die nächste Reise.',
+    obNamePlaceholder: 'z. B. Arbeit',
+    obSuggestions: [['💼', 'Arbeit'], ['🎓', 'Uni'], ['🏠', 'Privat'], ['✈️', 'Urlaub']],
+    obIconLabel: 'Symbol',
+    obBack: 'Zurück',
+    obNext: 'Weiter',
+    obSitesTitle: 'Welche Webseiten brauchst du für „{name}“?',
+    obSitesText: 'Tippe die Adressen ein oder füge sie ein – eine pro Zeile.',
+    obSitesPlaceholder: 'gmail.com\ncalendar.google.com\nnotion.com',
+    obSitesNone: 'Noch keine Webseite – du kannst auch später welche hinzufügen.',
+    obSitesOne: '✓ 1 Webseite erkannt',
+    obSitesMany: '✓ {n} Webseiten erkannt',
+    obSitesInvalid: ' · {n} nicht erkannt',
+    obSitesHint: 'Ordner, Dateien und Terminals kannst du danach im Projekt ergänzen.',
+    obCreate: 'Projekt erstellen',
+    obDoneTitle: '„{name}“ ist startklar!',
+    obDoneText: 'Drei Dinge, die du wissen solltest:',
+    obTip1: '<b>Alle öffnen</b> startet alle Webseiten des Projekts auf einmal – in einem neuen Browser-Fenster.',
+    obTip2: 'Mit <b>＋ Webseite</b> kommt mehr dazu. Über <b>✎</b> schaltest du auch Ordner, Dateien und Terminals frei.',
+    obTip3Mac: '<b>Cmd + Alt + P</b> blendet das Fenster ein und aus. Die App bleibt oben in der Menüleiste erreichbar.',
+    obTip3Other: '<b>Strg + Alt + P</b> blendet das Fenster ein und aus. Die App bleibt im Infobereich der Taskleiste erreichbar.',
+    obFinish: 'Projekt öffnen'
   },
   en: {
     myProjects: 'My Projects',
@@ -244,7 +278,41 @@ const I18N = {
     language: 'Language · English',
     hideWindow: 'Close (keep in menu bar)',
     quit: 'Quit',
-    invalidUrl: 'Please enter a valid address, e.g. https://www.notion.com'
+    invalidUrl: 'Please enter a valid address, e.g. https://www.notion.com',
+    ok: 'OK',
+    tourMenu: 'Show introduction',
+    importTerminals: 'This file contains {n} terminal entries that can run commands on your computer. Only import them if you trust the source.',
+    importWithout: 'Import without terminal entries',
+    importAll: 'Import everything',
+    obSkip: 'Skip',
+    obWelcomeTitle: 'Welcome to Project Launcher',
+    obWelcomeText: 'Open everything you need for a project in one click: websites, folders, files and terminals.',
+    obWelcomeSub: 'Let’s set up your first project. It takes a minute.',
+    obStart: 'Get started',
+    obStep: 'Step {n} of 2',
+    obNameTitle: 'What is your first project called?',
+    obNameText: 'A project bundles everything that belongs together – your job, your studies or your next trip, for example.',
+    obNamePlaceholder: 'e.g. Work',
+    obSuggestions: [['💼', 'Work'], ['🎓', 'Studies'], ['🏠', 'Personal'], ['✈️', 'Travel']],
+    obIconLabel: 'Icon',
+    obBack: 'Back',
+    obNext: 'Next',
+    obSitesTitle: 'Which websites do you need for "{name}"?',
+    obSitesText: 'Type or paste the addresses – one per line.',
+    obSitesPlaceholder: 'gmail.com\ncalendar.google.com\nnotion.com',
+    obSitesNone: 'No website yet – you can also add some later.',
+    obSitesOne: '✓ 1 website recognized',
+    obSitesMany: '✓ {n} websites recognized',
+    obSitesInvalid: ' · {n} not recognized',
+    obSitesHint: 'You can add folders, files and terminals inside the project afterwards.',
+    obCreate: 'Create project',
+    obDoneTitle: '"{name}" is ready!',
+    obDoneText: 'Three things worth knowing:',
+    obTip1: '<b>Open all</b> launches every website of the project at once – in a new browser window.',
+    obTip2: 'Use <b>＋ Website</b> to add more. With <b>✎</b> you can also enable folders, files and terminals.',
+    obTip3Mac: '<b>Cmd + Alt + P</b> shows and hides the window. The app stays available in the menu bar.',
+    obTip3Other: '<b>Ctrl + Alt + P</b> shows and hides the window. The app stays available in the system tray.',
+    obFinish: 'Open project'
   }
 };
 
@@ -258,6 +326,7 @@ let editingSiteId = null; // null = adding a new site
 let chosenIcon = null; // null = no icon; emoji string; or data-URL of an uploaded logo
 let emojiExpanded = false;
 let logos = [];
+let platform = 'darwin';
 
 const isLogo = (icon) => typeof icon === 'string' && icon.startsWith('data:');
 
@@ -290,11 +359,12 @@ function currentProject() {
 // In-app confirmation dialog (replaces window.confirm)
 let confirmResolve = null;
 
-function askConfirm(message, actionLabel, danger = true) {
+function askConfirm(message, actionLabel, danger = true, notice = false) {
   return new Promise((resolve) => {
     confirmResolve = resolve;
     $('confirm-message').textContent = message;
     $('btn-confirm-cancel').textContent = L.cancel;
+    $('btn-confirm-cancel').hidden = notice;
     const okBtn = $('btn-confirm-ok');
     okBtn.textContent = actionLabel;
     okBtn.classList.toggle('danger-filled', danger);
@@ -1095,7 +1165,7 @@ async function saveSiteModal() {
 
   const url = normalizeUrl($('input-site-url').value);
   if (!url) {
-    alert(L.invalidUrl);
+    await askConfirm(L.invalidUrl, L.ok, false, true);
     $('input-site-url').focus();
     return;
   }
@@ -1333,6 +1403,7 @@ function renderMenu() {
   $('menu-autostart').textContent = `${L.autostartMenu} · ${settings.openAtLogin ? L.stateOn : L.stateOff}`;
   $('menu-hide').textContent = L.hideWindow;
   $('menu-data').textContent = L.dataMenu;
+  $('menu-tour').textContent = L.tourMenu;
   $('menu-github').textContent = L.github;
   $('menu-quit').textContent = L.quit;
 }
@@ -1345,6 +1416,241 @@ function refreshUi() {
   applyTexts();
   if (currentProjectId) renderProject();
   else renderHome();
+}
+
+// ---- Import of a backup that contains terminal entries ----
+
+let importChoiceResolve = null;
+
+// Resolves to 'all', 'without' or null (cancel)
+function askImportTerminals(count) {
+  return new Promise((resolve) => {
+    importChoiceResolve = resolve;
+    $('import-terminals-message').textContent = fmt(L.importTerminals, { n: count });
+    $('btn-import-without').textContent = L.importWithout;
+    $('btn-import-all').textContent = L.importAll;
+    $('btn-import-cancel').textContent = L.cancel;
+    $('modal-data').hidden = true;
+    $('modal-import-terminals').hidden = false;
+  });
+}
+
+function resolveImportChoice(value) {
+  $('modal-import-terminals').hidden = true;
+  if (importChoiceResolve) {
+    importChoiceResolve(value);
+    importChoiceResolve = null;
+  }
+}
+
+async function importBackup() {
+  let result = await window.api.importFile();
+  if (result && result.confirmTerminals) {
+    const choice = await askImportTerminals(result.confirmTerminals);
+    $('modal-data').hidden = false;
+    if (!choice) {
+      window.api.importCancel();
+      return;
+    }
+    result = await window.api.importFinish(choice === 'all');
+  }
+  if (!result) return;
+  if (result.error) {
+    showDataStatus(L.importFailed);
+    return;
+  }
+  projects = result.projects || projects;
+  logos = result.logos || logos;
+  showDataStatus(fmt(L.importDone, { n: result.imported }));
+  if (!currentProjectId) renderHome();
+}
+
+// ---- Onboarding: guided setup of the first project ----
+
+const OB_EMOJIS = EMOJIS.slice(0, 12);
+let obStep = 0;
+let obIcon = '📁';
+let obProjectId = null;
+
+// "gmail.com, notion.com" or one address per line → list of valid URLs
+function parseSiteList(text) {
+  const urls = [];
+  let invalid = 0;
+  for (const part of text.split(/[\s,;]+/)) {
+    if (!part) continue;
+    const url = normalizeUrl(part);
+    if (!url) invalid += 1;
+    else if (!urls.some((u) => u.toLowerCase() === url.toLowerCase())) urls.push(url);
+  }
+  return { urls, invalid };
+}
+
+function obName() {
+  return $('ob-name').value.trim();
+}
+
+function renderOnboarding() {
+  document.querySelectorAll('#onboarding .ob-step').forEach((el) => {
+    el.hidden = Number(el.dataset.step) !== obStep;
+  });
+  [...$('ob-dots').children].forEach((dot, i) => dot.classList.toggle('active', i === obStep));
+  $('ob-skip').textContent = L.obSkip;
+  $('ob-skip').hidden = obStep === 3;
+
+  // Step 0
+  $('ob-welcome-title').textContent = L.obWelcomeTitle;
+  $('ob-welcome-text').textContent = L.obWelcomeText;
+  $('ob-welcome-sub').textContent = L.obWelcomeSub;
+  $('ob-start').textContent = L.obStart;
+  $('ob-lang-de').classList.toggle('selected', currentLangCode() === 'de');
+  $('ob-lang-en').classList.toggle('selected', currentLangCode() === 'en');
+
+  // Step 1
+  $('ob-step1-label').textContent = fmt(L.obStep, { n: 1 });
+  $('ob-name-title').textContent = L.obNameTitle;
+  $('ob-name-text').textContent = L.obNameText;
+  $('ob-name').placeholder = L.obNamePlaceholder;
+  $('ob-icon-label').textContent = L.obIconLabel;
+  $('ob-back-1').textContent = L.obBack;
+  $('ob-next-1').textContent = L.obNext;
+  $('ob-next-1').disabled = !obName();
+
+  const chips = $('ob-suggestions');
+  chips.innerHTML = '';
+  for (const [emoji, name] of L.obSuggestions) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = `${emoji} ${name}`;
+    chip.addEventListener('click', () => {
+      $('ob-name').value = name;
+      obIcon = emoji;
+      renderOnboarding();
+    });
+    chips.appendChild(chip);
+  }
+
+  const emojiGrid = $('ob-emojis');
+  emojiGrid.innerHTML = '';
+  const emojiChoices = OB_EMOJIS.includes(obIcon) ? OB_EMOJIS : [obIcon, ...OB_EMOJIS.slice(0, 11)];
+  for (const emoji of emojiChoices) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = emoji;
+    if (emoji === obIcon) btn.classList.add('selected');
+    btn.addEventListener('click', () => {
+      obIcon = emoji;
+      renderOnboarding();
+    });
+    emojiGrid.appendChild(btn);
+  }
+
+  // Step 2
+  $('ob-step2-label').textContent = fmt(L.obStep, { n: 2 });
+  $('ob-sites-title').textContent = fmt(L.obSitesTitle, { name: obName() });
+  $('ob-sites-text').textContent = L.obSitesText;
+  $('ob-sites').placeholder = L.obSitesPlaceholder;
+  $('ob-sites-hint').textContent = L.obSitesHint;
+  $('ob-back-2').textContent = L.obBack;
+  $('ob-next-2').textContent = L.obCreate;
+  updateOnboardingSites();
+
+  // Step 3
+  $('ob-done-title').textContent = fmt(L.obDoneTitle, { name: obName() });
+  $('ob-done-text').textContent = L.obDoneText;
+  // These three texts are fixed strings from I18N above (no user input)
+  $('ob-tip-1').innerHTML = L.obTip1;
+  $('ob-tip-2').innerHTML = L.obTip2;
+  $('ob-tip-3').innerHTML = platform === 'darwin' ? L.obTip3Mac : L.obTip3Other;
+  $('ob-finish').textContent = L.obFinish;
+}
+
+function updateOnboardingSites() {
+  const { urls, invalid } = parseSiteList($('ob-sites').value);
+  const status = $('ob-sites-status');
+  let text = urls.length === 0 ? L.obSitesNone : urls.length === 1 ? L.obSitesOne : fmt(L.obSitesMany, { n: urls.length });
+  if (invalid) text += fmt(L.obSitesInvalid, { n: invalid });
+  status.textContent = text;
+  status.classList.toggle('warn', invalid > 0);
+}
+
+function goOnboardingStep(step) {
+  obStep = step;
+  renderOnboarding();
+  if (step === 1) $('ob-name').focus();
+  if (step === 2) $('ob-sites').focus();
+}
+
+function startOnboarding() {
+  obStep = 0;
+  obIcon = '📁';
+  obProjectId = null;
+  $('ob-name').value = '';
+  $('ob-sites').value = '';
+  $('menu').hidden = true;
+  $('onboarding').hidden = false;
+  renderOnboarding();
+}
+
+async function closeOnboarding() {
+  $('onboarding').hidden = true;
+  settings.onboarded = await window.api.setOnboarded(true);
+}
+
+function createOnboardingProject() {
+  const name = obName();
+  if (!name) return goOnboardingStep(1);
+  const { urls } = parseSiteList($('ob-sites').value);
+  const project = {
+    id: uid(),
+    name,
+    icon: obIcon,
+    note: '',
+    types: ['site'],
+    sites: urls.map((url) => {
+      let title = url;
+      try {
+        title = new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        // keep the URL as title
+      }
+      return { id: uid(), title, url, note: '' };
+    })
+  };
+  projects.push(project);
+  obProjectId = project.id;
+  saveProjects();
+  renderHome();
+  goOnboardingStep(3);
+}
+
+function initOnboarding() {
+  $('ob-skip').addEventListener('click', closeOnboarding);
+  $('ob-start').addEventListener('click', () => goOnboardingStep(1));
+  for (const code of ['de', 'en']) {
+    $(`ob-lang-${code}`).addEventListener('click', async () => {
+      settings.language = await window.api.setLanguage(code);
+      L = code === 'de' ? I18N.de : I18N.en;
+      refreshUi();
+      renderOnboarding();
+    });
+  }
+  $('ob-name').addEventListener('input', () => {
+    $('ob-next-1').disabled = !obName();
+  });
+  $('ob-name').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && obName()) goOnboardingStep(2);
+  });
+  $('ob-back-1').addEventListener('click', () => goOnboardingStep(0));
+  $('ob-next-1').addEventListener('click', () => {
+    if (obName()) goOnboardingStep(2);
+  });
+  $('ob-sites').addEventListener('input', updateOnboardingSites);
+  $('ob-back-2').addEventListener('click', () => goOnboardingStep(1));
+  $('ob-next-2').addEventListener('click', createOnboardingProject);
+  $('ob-finish').addEventListener('click', async () => {
+    await closeOnboarding();
+    if (obProjectId) openProject(obProjectId);
+  });
 }
 
 // ---- Static texts ----
@@ -1390,15 +1696,35 @@ async function init() {
     settings.language || ((state.locale || '').toLowerCase().startsWith('de') ? 'de' : 'en');
   L = langPref === 'de' ? I18N.de : I18N.en;
 
+  platform = state.platform;
   document.body.classList.add(
     state.platform === 'darwin' ? 'mac' : state.platform === 'win32' ? 'win' : 'linux'
   );
+
+  // Dragging the header moves the window (unless it is locked in place)
+  document.addEventListener('mousedown', (event) => {
+    if (event.button !== 0 || settings.locked) return;
+    if (!event.target.closest('.drag')) return;
+    if (event.target.closest('.no-drag, button, input, textarea, a')) return;
+    window.api.startDrag();
+  });
+  // The browser's own right-click menu only makes sense in text fields (cut/copy/paste)
+  document.addEventListener('contextmenu', (event) => {
+    if (!event.target.closest('input, textarea')) event.preventDefault();
+  });
 
   applyTexts();
   applyScheme(settings.scheme || 'steel');
   $('btn-lock').classList.toggle('active', !!settings.locked);
   document.body.classList.toggle('locked', !!settings.locked);
   renderHome();
+
+  // First start: guide new users through their first project
+  initOnboarding();
+  if (!settings.onboarded) {
+    if (projects.length === 0) startOnboarding();
+    else settings.onboarded = await window.api.setOnboarded(true);
+  }
 
   // Header buttons
   $('btn-lock').addEventListener('click', async () => {
@@ -1434,6 +1760,7 @@ async function init() {
     openAutostartModal();
     $('menu').hidden = true;
   });
+  $('menu-tour').addEventListener('click', startOnboarding);
   $('menu-github').addEventListener('click', () => {
     window.api.openExternal(GITHUB_URL);
     $('menu').hidden = true;
@@ -1451,18 +1778,10 @@ async function init() {
     const ok = await window.api.exportHtml();
     showDataStatus(ok ? L.exportDone : L.exportFailed);
   });
-  $('btn-import-file').addEventListener('click', async () => {
-    const result = await window.api.importFile();
-    if (!result) return;
-    if (result.error) {
-      showDataStatus(L.importFailed);
-      return;
-    }
-    projects = result.projects || projects;
-    logos = result.logos || logos;
-    showDataStatus(fmt(L.importDone, { n: result.imported }));
-    if (!currentProjectId) renderHome();
-  });
+  $('btn-import-file').addEventListener('click', importBackup);
+  $('btn-import-without').addEventListener('click', () => resolveImportChoice('without'));
+  $('btn-import-all').addEventListener('click', () => resolveImportChoice('all'));
+  $('btn-import-cancel').addEventListener('click', () => resolveImportChoice(null));
   $('btn-bookmarks-cancel').addEventListener('click', () => ($('modal-bookmarks').hidden = true));
   $('btn-confirm-cancel').addEventListener('click', () => resolveConfirm(false));
   $('btn-confirm-ok').addEventListener('click', () => resolveConfirm(true));
@@ -1571,6 +1890,7 @@ async function init() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       resolveConfirm(false);
+      resolveImportChoice(null);
       for (const id of ['modal-project', 'modal-site', 'modal-item', 'modal-color', 'modal-delete-project', 'modal-scheme', 'modal-language', 'modal-layer', 'modal-autostart', 'modal-data', 'modal-bookmarks']) {
         $(id).hidden = true;
       }
@@ -1590,6 +1910,7 @@ async function init() {
     overlay.addEventListener('click', (e) => {
       if (e.target !== overlay) return;
       if (overlay.id === 'modal-confirm') resolveConfirm(false);
+      else if (overlay.id === 'modal-import-terminals') resolveImportChoice(null);
       else overlay.hidden = true;
     });
   });

@@ -12,8 +12,9 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        os: [macos-latest, windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +23,22 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf build-essential curl wget file
+
+      - name: Add Intel Mac target (macOS)
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+
       - name: Install dependencies
         run: npm ci
+
+      - name: Run tests
+        working-directory: src-tauri
+        run: cargo test
 
       - name: Prepare notarization API key (macOS)
         if: runner.os == 'macOS'
@@ -33,24 +48,66 @@ jobs:
         run: |
           if [ -n "$P8" ]; then
             printf '%s' "$P8" > "$RUNNER_TEMP/apple_api_key.p8"
-            echo "APPLE_API_KEY=$RUNNER_TEMP/apple_api_key.p8" >> "$GITHUB_ENV"
-            echo "APPLE_API_KEY_ID=${{ secrets.APPLE_API_KEY_ID }}" >> "$GITHUB_ENV"
+            echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/apple_api_key.p8" >> "$GITHUB_ENV"
+            echo "APPLE_API_KEY=${{ secrets.APPLE_API_KEY_ID }}" >> "$GITHUB_ENV"
             echo "APPLE_API_ISSUER=${{ secrets.APPLE_API_ISSUER }}" >> "$GITHUB_ENV"
           fi
 
-      - name: Build installers
-        run: npx electron-builder --publish never
+      - name: Build (macOS, Apple Silicon + Intel)
+        if: runner.os == 'macOS'
         env:
-          # macOS code signing (ignored on Windows/Linux runners)
-          CSC_LINK: ${{ secrets.MAC_CERT_P12_BASE64 }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          # Developer ID signing + notarization
+          APPLE_CERTIFICATE: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: "Developer ID Application: Melanie Klenner (W7WH55UBTM)"
+        run: |
+          npx tauri build --target aarch64-apple-darwin --bundles app,dmg
+          npx tauri build --target x86_64-apple-darwin --bundles app,dmg
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        run: npx tauri build --bundles nsis
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: npx tauri build --bundles appimage,deb
+
+      - name: Verify signature and notarization (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          for arch in aarch64 x86_64; do
+            app="src-tauri/target/$arch-apple-darwin/release/bundle/macos/Project Launcher.app"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            xcrun stapler validate "$app"
+            spctl --assess --type execute --verbose=2 "$app"
+          done
+
+      # Stable file names: the download pages link to them permanently
+      - name: Collect release files
+        shell: bash
+        run: |
+          mkdir release-files
+          t=src-tauri/target
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cp $t/aarch64-apple-darwin/release/bundle/dmg/*.dmg release-files/project-launcher-mac-arm64.dmg
+            cp $t/x86_64-apple-darwin/release/bundle/dmg/*.dmg release-files/project-launcher-mac-x64.dmg
+          elif [ "$RUNNER_OS" = "Windows" ]; then
+            cp $t/release/bundle/nsis/*-setup.exe release-files/project-launcher-setup-windows.exe
+            cp $t/release/project-launcher.exe release-files/project-launcher-portable-windows.exe
+          else
+            cp $t/release/bundle/appimage/*.AppImage release-files/project-launcher-linux-x64.AppImage
+            cp $t/release/bundle/deb/*.deb release-files/project-launcher-linux-x64.deb
+          fi
+          ls -la release-files
+
+      - name: Keep files for testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-launcher-${{ runner.os }}
+          path: release-files/*
 
       - name: Upload to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            dist/*.dmg
-            dist/*.zip
-            dist/*.exe
-            dist/*.AppImage
+          files: release-files/*

@@ -2,7 +2,19 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-user-select: none;
   user-select: none;
+}
+
+/* Text fields must stay selectable/editable (WebKit needs the prefixed form) */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+button {
+  color: inherit;
 }
 
 [hidden] {
@@ -62,10 +74,6 @@ body.linux .widget {
 
 /* ---- Sticker mode: window is locked in place ---- */
 
-body.locked .drag {
-  -webkit-app-region: no-drag;
-}
-
 body.locked .widget {
   border-color: rgba(var(--tint-rgb), 0.5);
   box-shadow: inset 0 0 0 1px rgba(var(--tint-rgb), 0.22), 0 0 22px rgba(var(--tint-rgb), 0.25);
@@ -81,12 +89,9 @@ header {
   flex-shrink: 0;
 }
 
+/* Elements with .drag move the window (handled in app.js), .no-drag opts out */
 .drag {
-  -webkit-app-region: drag;
-}
-
-.no-drag {
-  -webkit-app-region: no-drag;
+  cursor: default;
 }
 
 .header-title {
@@ -1055,4 +1060,297 @@ button.danger-filled:disabled {
 
 .menu-item.danger:hover {
   color: var(--danger);
+}
+
+/* ---- Onboarding (first start) ---- */
+
+.onboarding {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  background: linear-gradient(rgba(var(--tint-rgb), 0.06), rgba(var(--tint-rgb), 0.06)),
+    rgb(var(--bg-rgb));
+}
+
+.ob-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 6px 18px;
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.ob-dots {
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.ob-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(var(--tint-rgb), 0.25);
+  transition: width 0.2s, background 0.2s;
+}
+
+.ob-dots span.active {
+  width: 18px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.ob-skip {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ob-skip:hover {
+  color: var(--text);
+  background: var(--tile-hover);
+}
+
+.ob-step {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ob-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 20px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ob-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ob-body::-webkit-scrollbar-thumb {
+  background: rgba(var(--tint-rgb), 0.22);
+  border-radius: 3px;
+}
+
+.ob-center {
+  justify-content: center;
+  text-align: center;
+  align-items: center;
+}
+
+.ob-hero {
+  font-size: 52px;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.ob-hero.small {
+  font-size: 38px;
+  margin-top: 4px;
+}
+
+.onboarding h2 {
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  overflow-wrap: anywhere;
+}
+
+.ob-lead {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(244, 247, 250, 0.8);
+}
+
+.ob-hint {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+.ob-examples {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+
+.ob-examples span {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border-radius: 12px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+}
+
+.ob-step-label,
+.ob-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--accent);
+}
+
+.ob-label {
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+.onboarding input[type="text"],
+.onboarding textarea {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(var(--tint-rgb), 0.07);
+  color: var(--text);
+  padding: 9px 11px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.onboarding textarea {
+  resize: none;
+  line-height: 1.5;
+  min-height: 128px;
+  font-size: 13px;
+}
+
+.onboarding input[type="text"]:focus,
+.onboarding textarea:focus {
+  border-color: var(--accent);
+}
+
+.onboarding ::placeholder {
+  color: rgba(var(--tint-rgb), 0.38);
+}
+
+.ob-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ob-chips button {
+  border: 1px solid var(--line);
+  background: var(--tile);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ob-chips button:hover {
+  background: var(--tile-hover);
+}
+
+.ob-status {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  min-height: 17px;
+}
+
+.ob-status.warn {
+  color: #e9c46a;
+}
+
+.ob-tips {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.ob-tips li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.ob-tips li > span {
+  font-size: 16px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.ob-tips b {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ob-actions {
+  padding: 8px 16px 16px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ob-actions.ob-row {
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.ob-actions.ob-row .primary {
+  flex: 1;
+}
+
+.onboarding button.primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+  filter: none;
+}
+
+.ob-lang {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ob-lang button {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.ob-lang button.selected {
+  background: var(--tile-hover);
+  color: var(--text);
+  font-weight: 600;
 }

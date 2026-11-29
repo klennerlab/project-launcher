@@ -2,8 +2,6 @@
 <html>
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' data:; style-src 'self'" />
   <title>Project Launcher</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -227,6 +225,18 @@
       </div>
     </div>
 
+    <!-- Modal: backup file contains terminal entries (they can run commands) -->
+    <div id="modal-import-terminals" class="overlay" hidden>
+      <div class="modal">
+        <p id="import-terminals-message" class="confirm-message"></p>
+        <div class="choice-list">
+          <button id="btn-import-without" class="choice-option"></button>
+          <button id="btn-import-all" class="choice-option"></button>
+          <button id="btn-import-cancel" class="choice-option"></button>
+        </div>
+      </div>
+    </div>
+
     <!-- Dropdown menu -->
     <div id="menu" class="menu no-drag" hidden>
       <button id="menu-language" class="menu-item"></button>
@@ -234,12 +244,94 @@
       <button id="menu-ontop" class="menu-item"></button>
       <button id="menu-autostart" class="menu-item"></button>
       <button id="menu-data" class="menu-item"></button>
+      <button id="menu-tour" class="menu-item"></button>
       <button id="menu-github" class="menu-item"></button>
       <button id="menu-hide" class="menu-item"></button>
       <button id="menu-quit" class="menu-item danger"></button>
     </div>
 
+    <!-- First start: guided setup of the first project -->
+    <div id="onboarding" class="onboarding" hidden>
+      <div class="ob-top drag">
+        <div id="ob-dots" class="ob-dots">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <button id="ob-skip" class="ob-skip no-drag" type="button"></button>
+      </div>
+
+      <!-- Step 0: welcome -->
+      <section class="ob-step" data-step="0">
+        <div class="ob-body ob-center">
+          <div class="ob-hero">🚀</div>
+          <h2 id="ob-welcome-title"></h2>
+          <p id="ob-welcome-text" class="ob-lead"></p>
+          <div class="ob-examples">
+            <span>🌐</span><span>📁</span><span>📄</span><span>⌨️</span>
+          </div>
+          <p id="ob-welcome-sub" class="ob-hint"></p>
+        </div>
+        <div class="ob-actions">
+          <div class="ob-lang">
+            <button id="ob-lang-de" type="button">Deutsch</button>
+            <button id="ob-lang-en" type="button">English</button>
+          </div>
+          <button id="ob-start" class="primary wide" type="button"></button>
+        </div>
+      </section>
+
+      <!-- Step 1: name the first project -->
+      <section class="ob-step" data-step="1" hidden>
+        <div class="ob-body">
+          <div id="ob-step1-label" class="ob-step-label"></div>
+          <h2 id="ob-name-title"></h2>
+          <p id="ob-name-text" class="ob-lead"></p>
+          <input id="ob-name" type="text" maxlength="40" />
+          <div id="ob-suggestions" class="ob-chips"></div>
+          <label id="ob-icon-label" class="ob-label"></label>
+          <div id="ob-emojis" class="emoji-grid"></div>
+        </div>
+        <div class="ob-actions ob-row">
+          <button id="ob-back-1" class="ghost" type="button"></button>
+          <button id="ob-next-1" class="primary" type="button"></button>
+        </div>
+      </section>
+
+      <!-- Step 2: list the websites -->
+      <section class="ob-step" data-step="2" hidden>
+        <div class="ob-body">
+          <div id="ob-step2-label" class="ob-step-label"></div>
+          <h2 id="ob-sites-title"></h2>
+          <p id="ob-sites-text" class="ob-lead"></p>
+          <textarea id="ob-sites" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div id="ob-sites-status" class="ob-status"></div>
+          <p id="ob-sites-hint" class="ob-hint"></p>
+        </div>
+        <div class="ob-actions ob-row">
+          <button id="ob-back-2" class="ghost" type="button"></button>
+          <button id="ob-next-2" class="primary" type="button"></button>
+        </div>
+      </section>
+
+      <!-- Step 3: done, three things worth knowing -->
+      <section class="ob-step" data-step="3" hidden>
+        <div class="ob-body">
+          <div class="ob-hero small">🎉</div>
+          <h2 id="ob-done-title"></h2>
+          <p id="ob-done-text" class="ob-lead"></p>
+          <ul class="ob-tips">
+            <li><span>🚀</span><div id="ob-tip-1"></div></li>
+            <li><span>➕</span><div id="ob-tip-2"></div></li>
+            <li><span>⌨️</span><div id="ob-tip-3"></div></li>
+          </ul>
+        </div>
+        <div class="ob-actions">
+          <button id="ob-finish" class="primary wide" type="button"></button>
+        </div>
+      </section>
+    </div>
+
   </div>
+  <script src="api.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
