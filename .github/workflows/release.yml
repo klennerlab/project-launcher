@@ -100,6 +100,74 @@ jobs:
           fi
           ls -la release-files
 
+      # ---- Real-world checks: does the built app start, and does an update keep the data? ----
+
+      - name: Test update from version 2 (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # 1. Install the last Electron version and give it some data
+          Invoke-WebRequest "https://github.com/klennerlab/project-launcher/releases/download/v2.0.1/project-launcher-setup-windows.exe" -OutFile old-setup.exe
+          Start-Process .\old-setup.exe -ArgumentList '/S' -Wait
+          Start-Sleep 5
+          $oldDir = "$env:LOCALAPPDATA\Programs\project-launcher"
+          if (!(Test-Path "$oldDir\Project Launcher.exe")) { throw "old version did not install to $oldDir" }
+          New-Item -ItemType Directory -Force "$env:APPDATA\Project Launcher" | Out-Null
+          Copy-Item .github\test-data.json "$env:APPDATA\Project Launcher\data.json"
+          # 2. Install the new version on top
+          Start-Process .\release-files\project-launcher-setup-windows.exe -ArgumentList '/S' -Wait
+          Start-Sleep 5
+          if (Test-Path "$oldDir\Project Launcher.exe") { throw "old version was not removed" }
+          if (!(Test-Path "$env:APPDATA\Project Launcher\data.json")) { throw "old data was deleted" }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Project Launcher" -Filter project-launcher.exe -Recurse | Select-Object -First 1
+          if (!$exe) { throw "new version is not installed" }
+          # 3. Start it: it must keep running and adopt the old data
+          $p = Start-Process $exe.FullName -PassThru
+          Start-Sleep 20
+          if ($p.HasExited) { throw "app exited right after start (code $($p.ExitCode))" }
+          $data = Get-Content "$env:APPDATA\com.klennerlab.projectlauncher\data.json" -Raw | ConvertFrom-Json
+          if ($data.projects[0].name -ne 'Upgrade Test') { throw "projects were not adopted" }
+          if ($data.settings.scheme -ne 'ruby') { throw "settings were not adopted" }
+          if (-not $data.settings.onboarded) { throw "interface did not load (no call from the web view)" }
+          Stop-Process -Id $p.Id -Force
+          Write-Host "Windows: update from 2.0.1 works, data adopted, app runs."
+
+      - name: Test start and data adoption (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$HOME/Library/Application Support/Project Launcher"
+          cp .github/test-data.json "$HOME/Library/Application Support/Project Launcher/data.json"
+          "src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Project Launcher.app/Contents/MacOS/project-launcher" &
+          pid=$!
+          sleep 20
+          kill -0 $pid || { echo "app exited right after start"; exit 1; }
+          new="$HOME/Library/Application Support/com.klennerlab.projectlauncher/data.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['projects'][0]['name']=='Upgrade Test'; assert d['settings']['scheme']=='ruby'; assert d['settings']['onboarded'], 'interface did not load'" "$new"
+          kill $pid
+          echo "macOS: app runs, data adopted."
+
+      - name: Test start and data adoption (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb dbus-x11
+          mkdir -p "$HOME/.config/Project Launcher"
+          cp .github/test-data.json "$HOME/.config/Project Launcher/data.json"
+          new="$HOME/.local/share/com.klennerlab.projectlauncher/data.json"
+          check='import json,sys; d=json.load(open(sys.argv[1])); assert d["projects"][0]["name"]=="Upgrade Test"; assert d["settings"]["scheme"]=="ruby"; assert d["settings"]["onboarded"], "interface did not load"'
+
+          echo "--- .deb package"
+          sudo apt-get install -y ./release-files/project-launcher-linux-x64.deb
+          xvfb-run -a dbus-run-session -- bash -c 'project-launcher & pid=$!; sleep 20; kill -0 $pid || { echo "app exited right after start"; exit 1; }; kill $pid'
+          python3 -c "$check" "$new"
+
+          echo "--- AppImage"
+          rm -rf "$HOME/.local/share/com.klennerlab.projectlauncher"
+          chmod +x release-files/project-launcher-linux-x64.AppImage
+          xvfb-run -a dbus-run-session -- bash -c 'APPIMAGE_EXTRACT_AND_RUN=1 ./release-files/project-launcher-linux-x64.AppImage & pid=$!; sleep 25; kill -0 $pid || { echo "AppImage exited right after start"; exit 1; }; kill $pid'
+          python3 -c "$check" "$new"
+          echo "Linux: .deb and AppImage run, data adopted."
+
       - name: Keep files for testing
         uses: actions/upload-artifact@v4
         with:

@@ -52,7 +52,7 @@ Lade die neueste Version von der [Releases-Seite](https://github.com/klennerlab/
 Seit Version 3 ist die App komplett neu gebaut (Tauri statt Electron) und dadurch rund 50-mal kleiner. Deine Projekte, Logos und Einstellungen werden beim ersten Start automatisch übernommen.
 
 - **macOS:** neue Version herunterladen und die alte App im Programme-Ordner ersetzen.
-- **Windows:** bitte zuerst die alte Version deinstallieren (Einstellungen → Apps → Project Launcher → Deinstallieren), dann die neue installieren. Deine Projekte bleiben erhalten.
+- **Windows:** einfach die neue Version installieren – das Installationsprogramm entfernt die alte Version automatisch. Deine Projekte bleiben erhalten.
 - **Linux:** die alte AppImage-Datei löschen und die neue verwenden.
 
 ## Aus dem Quellcode starten
@@ -132,7 +132,7 @@ Download the latest version from the [Releases page](https://github.com/klennerl
 Since version 3 the app has been rebuilt from the ground up (Tauri instead of Electron), which makes it about 50 times smaller. Your projects, logos and settings are adopted automatically on first start.
 
 - **macOS:** download the new version and replace the old app in your Applications folder.
-- **Windows:** please uninstall the old version first (Settings → Apps → Project Launcher → Uninstall), then install the new one. Your projects are kept.
+- **Windows:** just install the new version – the installer removes the old one automatically. Your projects are kept.
 - **Linux:** delete the old AppImage file and use the new one.
 
 ## Run from source

@@ -1,0 +1,14 @@
+{
+  "projects": [
+    {
+      "id": "t1",
+      "name": "Upgrade Test",
+      "icon": null,
+      "sites": [{ "id": "s1", "title": "Example", "url": "https://example.com/" }]
+    }
+  ],
+  "logos": [],
+  "favicons": {},
+  "window": null,
+  "settings": { "alwaysOnTop": false, "openAtLogin": false, "language": "en", "locked": false, "scheme": "ruby" }
+}

@@ -327,6 +327,34 @@ fn set_autostart(app: AppHandle, state: State<AppState>, value: bool) -> bool {
     value
 }
 
+/// Runs at every start: if "start at login" is switched on, make sure the
+/// system entry exists and points to this copy of the app. Earlier (Electron)
+/// versions registered themselves differently and lived in another folder.
+fn sync_autostart(app: &AppHandle) {
+    // Never register a development build as a login item
+    if cfg!(debug_assertions) {
+        return;
+    }
+    let state = app.state::<AppState>();
+    if !state.data.lock().unwrap().settings.open_at_login {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        #[cfg(target_os = "macos")]
+        if let Ok(login_item) = auto_launch::AutoLaunchBuilder::new()
+            .set_macos_launch_mode(auto_launch::MacOSLaunchMode::SMAppService)
+            .build()
+        {
+            if !login_item.is_enabled().unwrap_or(false) {
+                let _ = login_item.enable();
+            }
+            return;
+        }
+        apply_autostart(&app, true);
+    });
+}
+
 fn apply_autostart(app: &AppHandle, enable: bool) {
     // macOS 13+: the system's own "Open at Login" list — the same mechanism the
     // earlier (Electron) versions used, so an existing entry stays in sync.
@@ -525,7 +553,9 @@ fn main() {
             #[cfg(target_os = "macos")]
             create_app_menu(&handle)?;
             create_window(&handle)?;
-            create_tray(&handle)?;
+            // A missing tray (some Linux desktops have none) must not stop the app
+            let _ = create_tray(&handle);
+            sync_autostart(&handle);
 
             // Global shortcut: show/hide the widget from anywhere.
             // Another app may own the shortcut — not critical.
