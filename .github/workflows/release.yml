@@ -126,7 +126,13 @@ jobs:
           $p = Start-Process $exe.FullName -PassThru
           Start-Sleep 20
           if ($p.HasExited) { throw "app exited right after start (code $($p.ExitCode))" }
-          $data = Get-Content "$env:APPDATA\com.klennerlab.projectlauncher\data.json" -Raw | ConvertFrom-Json
+          # The web view can be slow on a fresh machine: wait up to 2 minutes for its first call
+          $file = "$env:APPDATA\com.klennerlab.projectlauncher\data.json"
+          for ($i = 0; $i -lt 20; $i++) {
+            $data = if (Test-Path $file) { Get-Content $file -Raw | ConvertFrom-Json }
+            if ($data.settings.onboarded) { break }
+            Start-Sleep 5
+          }
           if ($data.projects[0].name -ne 'Upgrade Test') { throw "projects were not adopted" }
           if ($data.settings.scheme -ne 'ruby') { throw "settings were not adopted" }
           if (-not $data.settings.onboarded) { throw "interface did not load (no call from the web view)" }
@@ -182,7 +188,11 @@ jobs:
           $file = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (!$file) { throw "Store version wrote no data" }
           Write-Host "Data file: $file"
-          $data = Get-Content $file -Raw | ConvertFrom-Json
+          for ($i = 0; $i -lt 20; $i++) {
+            $data = Get-Content $file -Raw | ConvertFrom-Json
+            if ($data.settings.onboarded) { break }
+            Start-Sleep 5
+          }
           if ($data.projects[0].name -ne 'Upgrade Test') { throw "projects of the old version were not adopted" }
           if (-not $data.settings.onboarded) { throw "interface did not load (no call from the web view)" }
           $p | Stop-Process -Force
