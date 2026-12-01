@@ -166,7 +166,7 @@
       macIntel: BASE + 'project-launcher-mac-x64.dmg',
       win: BASE + 'project-launcher-setup-windows.exe',
       linux: BASE + 'project-launcher-linux-x64.deb',
-      linuxAppImage: BASE + 'project-launcher-linux-x64.AppImage'
+      linuxRpm: BASE + 'project-launcher-linux-x64.rpm'
     };
 
     const de = navigator.language.toLowerCase().startsWith('de');
@@ -185,8 +185,8 @@
           macArm: 'Für Mac herunterladen', macArmSub: 'Apple Silicon (M1–M4, ab 2020)',
           macIntel: 'Für ältere Macs (Intel)', win: 'Für Windows herunterladen', winSub: 'Windows 10/11',
           linux: 'Für Linux herunterladen', linuxSub: '.deb (Ubuntu, Debian, Mint) – nur 3 MB',
-          linuxAppImage: 'Linux: AppImage', linuxAppImageSub: 'Für Fedora, Arch und andere',
-          noteLinux: '<b>Nach dem Download (Linux):</b> Die <b>.deb</b>-Datei per Doppelklick installieren (oder im Terminal: <code>sudo apt install ./project-launcher-linux-x64.deb</code>). Die <b>AppImage</b>-Datei einmal ausführbar machen (Rechtsklick → Eigenschaften → „Als Programm ausführen“ aktivieren) und dann doppelklicken.',
+          linuxRpm: 'Linux: .rpm', linuxRpmSub: 'Für Fedora und openSUSE – nur 3 MB',
+          noteLinux: '<b>Nach dem Download (Linux):</b> Die <b>.deb</b>-Datei per Doppelklick installieren (oder im Terminal: <code>sudo apt install ./project-launcher-linux-x64.deb</code>). Die <b>.rpm</b>-Datei (Fedora, openSUSE) ebenfalls per Doppelklick installieren (oder im Terminal: <code>sudo dnf install ./project-launcher-linux-x64.rpm</code>).',
           noteMac: '<b>Nach dem Download (Mac):</b> Datei öffnen und die App in den <b>Programme</b>-Ordner ziehen – danach findest du sie bei deinen Apps, im Launchpad und über die Suche (Cmd&nbsp;+&nbsp;Leertaste). Beim ersten Start fragt macOS nur kurz, ob du die aus dem Internet geladene App öffnen möchtest – auf <b>„Öffnen“</b> klicken, fertig. Die App ist von Apple beglaubigt (notarisiert). Tipp: Im ⋯-Menü „Beim Anmelden starten“ aktivieren, dann ist dein Kästchen nach jedem Start automatisch da.',
           noteWin: '<b>Nach dem Download (Windows):</b> Datei doppelklicken – die App installiert sich automatisch und erscheint im Startmenü. Falls SmartScreen warnt: <b>„Weitere Informationen“ → „Trotzdem ausführen“</b>.',
           modalTitle: '⬇️ Dein Download läuft!', modalSub: 'So installierst du die App, sobald der Download fertig ist:', modalClose: 'Alles klar!'
@@ -195,8 +195,8 @@
           macArm: 'Download for Mac', macArmSub: 'Apple Silicon (M1–M4, 2020 or later)',
           macIntel: 'For older Macs (Intel)', win: 'Download for Windows', winSub: 'Windows 10/11',
           linux: 'Download for Linux', linuxSub: '.deb (Ubuntu, Debian, Mint) – only 3 MB',
-          linuxAppImage: 'Linux: AppImage', linuxAppImageSub: 'For Fedora, Arch and others',
-          noteLinux: '<b>After downloading (Linux):</b> install the <b>.deb</b> file with a double-click (or in a terminal: <code>sudo apt install ./project-launcher-linux-x64.deb</code>). For the <b>AppImage</b>, make the file executable once (right-click → Properties → enable “Run as a program”), then double-click it.',
+          linuxRpm: 'Linux: .rpm', linuxRpmSub: 'For Fedora and openSUSE – only 3 MB',
+          noteLinux: '<b>After downloading (Linux):</b> install the <b>.deb</b> file with a double-click (or in a terminal: <code>sudo apt install ./project-launcher-linux-x64.deb</code>). Install the <b>.rpm</b> file (Fedora, openSUSE) the same way (or in a terminal: <code>sudo dnf install ./project-launcher-linux-x64.rpm</code>).',
           noteMac: '<b>After downloading (Mac):</b> open the file and drag the app into your <b>Applications</b> folder – you will then find it with your apps, in Launchpad and via search (Cmd&nbsp;+&nbsp;Space). On first launch macOS just briefly asks if you want to open an app downloaded from the internet – click <b>“Open”</b> and you are done. The app is notarized by Apple. Tip: enable “Start at login” in the ⋯ menu so your box is there after every restart.',
           noteWin: '<b>After downloading (Windows):</b> double-click the file – the app installs automatically and appears in your Start menu. If SmartScreen warns you: <b>“More info” → “Run anyway”</b>.',
           modalTitle: '⬇️ Your download has started!', modalSub: 'Here is how to install the app once the download finishes:', modalClose: 'Got it!'
@@ -209,7 +209,7 @@
       buttons.push({ href: DL.linux, label: t.linux, sub: t.linuxSub, platform: 'linux' });
     } else if (isLinux) {
       buttons.push({ href: DL.linux, label: t.linux, sub: t.linuxSub, primary: true, platform: 'linux' });
-      buttons.push({ href: DL.linuxAppImage, label: t.linuxAppImage, sub: t.linuxAppImageSub, platform: 'linux' });
+      buttons.push({ href: DL.linuxRpm, label: t.linuxRpm, sub: t.linuxRpmSub, platform: 'linux' });
       buttons.push({ href: DL.macArm, label: t.macArm, sub: t.macArmSub, platform: 'mac' });
       buttons.push({ href: DL.win, label: t.win, sub: t.winSub, platform: 'win' });
     } else {

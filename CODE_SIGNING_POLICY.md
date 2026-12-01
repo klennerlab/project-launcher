@@ -36,7 +36,7 @@ In detail: Project Launcher has no account, no cloud, no telemetry, no analytics
 
 - **Windows:** Settings → Apps → Installed apps → Project Launcher → Uninstall. (The portable `.exe` is not installed – just delete the file.)
 - **macOS:** Drag "Project Launcher" from the Applications folder to the Trash.
-- **Linux:** Delete the AppImage file, or run `sudo apt remove project-launcher` if you installed the `.deb` package.
+- **Linux:** Run `sudo apt remove project-launcher` (`.deb` package) or `sudo dnf remove project-launcher` (`.rpm` package).
 
 ## Reporting a problem
 

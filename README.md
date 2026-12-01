@@ -38,14 +38,14 @@ Lade die neueste Version von der [Releases-Seite](https://github.com/klennerlab/
 | macOS (Apple Silicon, M1–M4) | `project-launcher-mac-arm64.dmg` |
 | macOS (Intel) | `project-launcher-mac-x64.dmg` |
 | Windows | `project-launcher-setup-windows.exe` |
-| Linux (Ubuntu, Debian, Mint – empfohlen, sehr klein) | `project-launcher-linux-x64.deb` |
-| Linux (alle anderen) | `project-launcher-linux-x64.AppImage` |
+| Linux (Ubuntu, Debian, Mint) | `project-launcher-linux-x64.deb` |
+| Linux (Fedora, openSUSE) | `project-launcher-linux-x64.rpm` |
 
 > **Hinweis macOS:** Die App ist signiert und von Apple notariell beglaubigt (seit v2.0.1). Beim ersten Start fragt macOS nur kurz, ob du die aus dem Internet geladene App öffnen möchtest – auf „Öffnen“ klicken, fertig.
 >
 > **Hinweis Windows:** Beim ersten Start erscheint eventuell der SmartScreen-Hinweis. Klicke auf **„Weitere Informationen“ → „Trotzdem ausführen“**. Die App nutzt die in Windows 10/11 eingebaute WebView2-Komponente; fehlt sie ausnahmsweise, lädt das Installationsprogramm sie automatisch nach.
 >
-> **Hinweis Linux:** Die AppImage-Datei einmal ausführbar machen (Rechtsklick → Eigenschaften → „Als Programm ausführen“ aktivieren, oder `chmod +x` im Terminal), dann per Doppelklick starten. Die `.deb`-Datei per Doppelklick oder mit `sudo apt install ./project-launcher-linux-x64.deb` installieren.
+> **Hinweis Linux:** Die `.deb`-Datei per Doppelklick oder mit `sudo apt install ./project-launcher-linux-x64.deb` installieren, die `.rpm`-Datei mit `sudo dnf install ./project-launcher-linux-x64.rpm`. Die frühere AppImage-Datei (über 80 MB) gibt es seit Version 3.0.2 nicht mehr.
 
 ### Update von Version 2
 
@@ -53,7 +53,7 @@ Seit Version 3 ist die App komplett neu gebaut (Tauri statt Electron) und dadurc
 
 - **macOS:** neue Version herunterladen und die alte App im Programme-Ordner ersetzen.
 - **Windows:** einfach die neue Version installieren – das Installationsprogramm entfernt die alte Version automatisch. Deine Projekte bleiben erhalten.
-- **Linux:** die alte AppImage-Datei löschen und die neue verwenden.
+- **Linux:** die alte AppImage-Datei löschen und das `.deb`- bzw. `.rpm`-Paket installieren.
 
 ## Aus dem Quellcode starten
 
@@ -74,7 +74,7 @@ Aufbau: Die Oberfläche liegt in `src/renderer` (HTML, CSS, JavaScript), der nat
 
 - **Windows:** Einstellungen → Apps → Installierte Apps → Project Launcher → Deinstallieren
 - **macOS:** „Project Launcher“ aus dem Programme-Ordner in den Papierkorb ziehen
-- **Linux:** die AppImage-Datei löschen bzw. `sudo apt remove project-launcher`
+- **Linux:** `sudo apt remove project-launcher` bzw. `sudo dnf remove project-launcher`
 
 Wie die Installationsdateien gebaut und signiert werden, steht in der [Code signing policy](CODE_SIGNING_POLICY.md) (englisch).
 
@@ -118,14 +118,14 @@ Download the latest version from the [Releases page](https://github.com/klennerl
 | macOS (Apple Silicon, M1–M4) | `project-launcher-mac-arm64.dmg` |
 | macOS (Intel) | `project-launcher-mac-x64.dmg` |
 | Windows | `project-launcher-setup-windows.exe` |
-| Linux (Ubuntu, Debian, Mint – recommended, very small) | `project-launcher-linux-x64.deb` |
-| Linux (everything else) | `project-launcher-linux-x64.AppImage` |
+| Linux (Ubuntu, Debian, Mint) | `project-launcher-linux-x64.deb` |
+| Linux (Fedora, openSUSE) | `project-launcher-linux-x64.rpm` |
 
 > **macOS note:** The app is signed and notarized by Apple (since v2.0.1). On first launch macOS just briefly asks if you want to open an app downloaded from the internet – click “Open” and you are done.
 >
 > **Windows note:** SmartScreen may warn on first launch. Click **“More info” → “Run anyway”**. The app uses the WebView2 component built into Windows 10/11; in the rare case it is missing, the installer downloads it automatically.
 >
-> **Linux note:** Make the AppImage file executable once (right-click → Properties → enable “Run as a program”, or `chmod +x` in a terminal), then start it with a double-click. Install the `.deb` file with a double-click or `sudo apt install ./project-launcher-linux-x64.deb`.
+> **Linux note:** Install the `.deb` file with a double-click or `sudo apt install ./project-launcher-linux-x64.deb`, the `.rpm` file with `sudo dnf install ./project-launcher-linux-x64.rpm`. The former AppImage file (over 80 MB) is no longer offered since version 3.0.2.
 
 ### Updating from version 2
 
@@ -133,7 +133,7 @@ Since version 3 the app has been rebuilt from the ground up (Tauri instead of El
 
 - **macOS:** download the new version and replace the old app in your Applications folder.
 - **Windows:** just install the new version – the installer removes the old one automatically. Your projects are kept.
-- **Linux:** delete the old AppImage file and use the new one.
+- **Linux:** delete the old AppImage file and install the `.deb` or `.rpm` package.
 
 ## Run from source
 
@@ -154,7 +154,7 @@ Layout: the interface lives in `src/renderer` (HTML, CSS, JavaScript), the nativ
 
 - **Windows:** Settings → Apps → Installed apps → Project Launcher → Uninstall
 - **macOS:** drag “Project Launcher” from the Applications folder to the Trash
-- **Linux:** delete the AppImage file, or `sudo apt remove project-launcher`
+- **Linux:** `sudo apt remove project-launcher` or `sudo dnf remove project-launcher`
 
 ## Code signing policy
 

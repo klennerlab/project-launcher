@@ -1,6 +1,6 @@
 [package]
 name = "project-launcher"
-version = "3.0.1"
+version = "3.0.2"
 description = "Open everything you need for a project in one click."
 authors = ["Melanie Klenner"]
 license = "MIT"

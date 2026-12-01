@@ -70,7 +70,7 @@ jobs:
 
       - name: Build (Linux)
         if: runner.os == 'Linux'
-        run: npx tauri build --bundles appimage,deb
+        run: npx tauri build --bundles deb,rpm
 
       - name: Verify signature and notarization (macOS)
         if: runner.os == 'macOS'
@@ -95,7 +95,7 @@ jobs:
             cp $t/release/bundle/nsis/*-setup.exe release-files/project-launcher-setup-windows.exe
             cp $t/release/project-launcher.exe release-files/project-launcher-portable-windows.exe
           else
-            cp $t/release/bundle/appimage/*.AppImage release-files/project-launcher-linux-x64.AppImage
+            cp $t/release/bundle/rpm/*.rpm release-files/project-launcher-linux-x64.rpm
             cp $t/release/bundle/deb/*.deb release-files/project-launcher-linux-x64.deb
           fi
           ls -la release-files
@@ -224,12 +224,19 @@ jobs:
           xvfb-run -a dbus-run-session -- bash -c 'project-launcher & pid=$!; sleep 20; kill -0 $pid || { echo "app exited right after start"; exit 1; }; kill $pid'
           python3 -c "$check" "$new"
 
-          echo "--- AppImage"
-          rm -rf "$HOME/.local/share/com.klennerlab.projectlauncher"
-          chmod +x release-files/project-launcher-linux-x64.AppImage
-          xvfb-run -a dbus-run-session -- bash -c 'APPIMAGE_EXTRACT_AND_RUN=1 ./release-files/project-launcher-linux-x64.AppImage & pid=$!; sleep 25; kill -0 $pid || { echo "AppImage exited right after start"; exit 1; }; kill $pid'
-          python3 -c "$check" "$new"
-          echo "Linux: .deb and AppImage run, data adopted."
+          echo "--- .rpm package (installed and started inside Fedora)"
+          cat > rpm-test.sh <<'SH'
+          set -e
+          dnf install -y -q /w/release-files/project-launcher-linux-x64.rpm xorg-x11-server-Xvfb dbus-daemon python3
+          mkdir -p "$HOME/.config/Project Launcher"
+          cp /w/.github/test-data.json "$HOME/.config/Project Launcher/data.json"
+          Xvfb :99 -screen 0 1280x800x24 & sleep 2
+          export DISPLAY=:99 WEBKIT_DISABLE_COMPOSITING_MODE=1
+          dbus-run-session -- bash -c 'project-launcher & pid=$!; sleep 25; kill -0 $pid || { echo "app exited right after start"; exit 1; }; kill $pid'
+          python3 -c "$CHECK" "$HOME/.local/share/com.klennerlab.projectlauncher/data.json"
+          SH
+          docker run --rm -e CHECK="$check" -v "$PWD:/w:ro" fedora:latest bash /w/rpm-test.sh
+          echo "Linux: .deb and .rpm install and run, data adopted."
 
       - name: Keep files for testing
         uses: actions/upload-artifact@v4
