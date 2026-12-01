@@ -133,6 +133,69 @@ jobs:
           Stop-Process -Id $p.Id -Force
           Write-Host "Windows: update from 2.0.1 works, data adopted, app runs."
 
+      # ---- Microsoft Store package (MSIX). The Store signs it after upload. ----
+
+      - name: Build and test Microsoft Store package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          if (!$kit) { throw "Windows SDK (makeappx) not found" }
+          $bin = $kit.DirectoryName
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version + '.0'
+
+          New-Item -ItemType Directory -Force store-pkg\Assets, store-files | Out-Null
+          Copy-Item src-tauri\target\release\project-launcher.exe store-pkg\
+          Copy-Item src-tauri\windows\store\Assets\* store-pkg\Assets\
+          (Get-Content src-tauri\windows\store\AppxManifest.xml -Raw).Replace('__VERSION__', $version) | Set-Content store-pkg\AppxManifest.xml -Encoding utf8
+          & "$bin\makeappx.exe" pack /o /d store-pkg /p store-files\project-launcher-windows-store.msix
+          if ($LASTEXITCODE) { throw "makeappx failed" }
+
+          # Test: sign a copy with a throwaway certificate, install it, start it.
+          # (The file for the Store stays unsigned.)
+          $publisher = ([xml](Get-Content store-pkg\AppxManifest.xml -Raw)).Package.Identity.Publisher
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+          Export-Certificate -Cert $cert -FilePath test.cer | Out-Null
+          Import-Certificate -FilePath test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Copy-Item store-files\project-launcher-windows-store.msix test.msix
+          & "$bin\signtool.exe" sign /fd SHA256 /sha1 $cert.Thumbprint test.msix
+          if ($LASTEXITCODE) { throw "test signing failed" }
+
+          Get-Process project-launcher -ErrorAction SilentlyContinue | Stop-Process -Force
+          Remove-Item -Recurse -Force "$env:APPDATA\com.klennerlab.projectlauncher" -ErrorAction SilentlyContinue
+          Add-AppxPackage test.msix
+          $pkg = Get-AppxPackage Klennerlab.ProjectLauncher
+          if (!$pkg) { throw "package did not install" }
+          Write-Host "Installed: $($pkg.PackageFullName)  family: $($pkg.PackageFamilyName)"
+          # Must be the family name Partner Center shows for this product
+          if ($pkg.PackageFamilyName -ne 'Klennerlab.ProjectLauncher_yv9np5smc26t6') { throw "package family name differs from Partner Center" }
+
+          Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!ProjectLauncher"
+          Start-Sleep 25
+          $p = Get-Process project-launcher -ErrorAction SilentlyContinue
+          if (!$p) { throw "Store version is not running after start" }
+          if (-not $p.Path.StartsWith($pkg.InstallLocation)) { throw "running app is not the Store package: $($p.Path)" }
+          $candidates = @(
+            "$env:LOCALAPPDATA\Packages\$($pkg.PackageFamilyName)\LocalCache\Roaming\com.klennerlab.projectlauncher\data.json",
+            "$env:APPDATA\com.klennerlab.projectlauncher\data.json")
+          $file = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$file) { throw "Store version wrote no data" }
+          Write-Host "Data file: $file"
+          $data = Get-Content $file -Raw | ConvertFrom-Json
+          if ($data.projects[0].name -ne 'Upgrade Test') { throw "projects of the old version were not adopted" }
+          if (-not $data.settings.onboarded) { throw "interface did not load (no call from the web view)" }
+          $p | Stop-Process -Force
+          Remove-AppxPackage $pkg.PackageFullName
+          Write-Host "Windows Store package: installs, runs, adopts data."
+
+      - name: Keep Microsoft Store package
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-launcher-windows-store
+          path: store-files/*
+
       - name: Test start and data adoption (macOS)
         if: runner.os == 'macOS'
         run: |

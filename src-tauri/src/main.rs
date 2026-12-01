@@ -8,6 +8,8 @@
 mod data;
 mod favicon;
 mod launch;
+#[cfg(windows)]
+mod store;
 mod transfer;
 
 use std::sync::atomic::AtomicU64;
@@ -339,6 +341,11 @@ fn sync_autostart(app: &AppHandle) {
     if !state.data.lock().unwrap().settings.open_at_login {
         return;
     }
+    // Store version: Windows keeps the startup task itself, nothing to repair
+    #[cfg(windows)]
+    if store::is_packaged() {
+        return;
+    }
     let app = app.clone();
     std::thread::spawn(move || {
         #[cfg(target_os = "macos")]
@@ -364,6 +371,12 @@ fn apply_autostart(app: &AppHandle, enable: bool) {
         .build()
     {
         let _ = if enable { login_item.enable() } else { login_item.disable() };
+        return;
+    }
+    // Microsoft Store version: Windows only honours the package's startup task
+    #[cfg(windows)]
+    if store::is_packaged() {
+        store::set_autostart(enable);
         return;
     }
     let autolaunch = app.autolaunch();
